@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: pos-facturacion
+  datasource:
+    url: jdbc:postgresql://localhost:5435/pos_db
+    username: pos_user
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: 8082
