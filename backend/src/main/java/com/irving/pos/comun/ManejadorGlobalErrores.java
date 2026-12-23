@@ -2,6 +2,7 @@ package com.irving.pos.comun;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,6 +22,17 @@ public class ManejadorGlobalErrores {
     @ExceptionHandler(ConflictoException.class)
     public ResponseEntity<Map<String, Object>> conflicto(ConflictoException ex) {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<Map<String, Object>> reglaNegocio(ReglaNegocioException ex) {
+        return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> concurrencia(ObjectOptimisticLockingFailureException ex) {
+        return respuesta(HttpStatus.CONFLICT,
+                "Otro usuario modificó el producto al mismo tiempo. Intente de nuevo.", null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
