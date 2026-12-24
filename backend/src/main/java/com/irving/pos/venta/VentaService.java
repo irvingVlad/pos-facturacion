@@ -26,6 +26,7 @@ public class VentaService {
     private final VentaRepository ventaRepository;
     private final ProductoRepository productoRepository;
     private final CajaRepository cajaRepository;
+    private final CorrelativoRepository correlativoRepository;
 
     @Transactional
     public VentaResponse registrar(VentaRequest request, String username) {
@@ -71,6 +72,12 @@ public class VentaService {
             throw new ReglaNegocioException("Efectivo insuficiente: total $" + total
                     + ", recibido $" + request.efectivoRecibido());
         }
+
+        // El número se asigna al final, cuando la venta ya pasó todas las validaciones
+        Correlativo correlativo = correlativoRepository.bloquearPorSerie("T")
+                .orElseThrow(() -> new IllegalStateException("No existe el correlativo de tickets"));
+        correlativo.setUltimoNumero(correlativo.getUltimoNumero() + 1);
+        venta.setNumero(String.format("T-%06d", correlativo.getUltimoNumero()));
 
         BigDecimal subtotal = total.divide(FACTOR_IVA, 2, RoundingMode.HALF_UP);
         venta.setTotal(total);

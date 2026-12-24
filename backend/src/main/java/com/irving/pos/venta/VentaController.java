@@ -2,7 +2,10 @@ package com.irving.pos.venta;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class VentaController {
 
     private final VentaService service;
+    private final TicketPdfService ticketPdfService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -23,5 +27,14 @@ public class VentaController {
     @GetMapping("/{id}")
     public VentaResponse obtener(@PathVariable Long id) {
         return service.obtener(id);
+    }
+
+    @GetMapping("/{id}/ticket")
+    public ResponseEntity<byte[]> ticket(@PathVariable Long id) {
+        TicketPdfService.TicketPdf ticket = ticketPdfService.generar(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"ticket-" + ticket.numero() + ".pdf\"")
+                .body(ticket.contenido());
     }
 }

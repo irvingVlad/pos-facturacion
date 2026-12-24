@@ -3,6 +3,8 @@ package com.irving.pos.config;
 import com.irving.pos.usuario.Rol;
 import com.irving.pos.usuario.Usuario;
 import com.irving.pos.usuario.UsuarioRepository;
+import com.irving.pos.venta.Correlativo;
+import com.irving.pos.venta.CorrelativoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 public class DatosIniciales implements CommandLineRunner {
 
     private final UsuarioRepository usuarioRepository;
+    private final CorrelativoRepository correlativoRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.admin.password}")
@@ -31,6 +34,11 @@ public class DatosIniciales implements CommandLineRunner {
             admin.setRol(Rol.ADMIN);
             usuarioRepository.save(admin);
             log.info("Usuario administrador inicial creado: admin");
+        }
+
+        if (!correlativoRepository.existsById("T")) {
+            correlativoRepository.save(new Correlativo("T", 0L));
+            log.info("Correlativo de tickets creado: serie T");
         }
     }
 }

@@ -6,6 +6,7 @@ import java.util.List;
 
 public record VentaResponse(
         Long id,
+        String numero,
         LocalDateTime fecha,
         String cajero,
         List<DetalleVentaResponse> detalles,
@@ -17,9 +18,10 @@ public record VentaResponse(
 ) {
     public static VentaResponse desde(Venta v) {
         return new VentaResponse(
-                v.getId(), v.getFecha(), v.getCajero().getNombre(),
+                v.getId(), v.getNumero(),v.getFecha(), v.getCajero().getNombre(),
                 v.getDetalles().stream().map(DetalleVentaResponse::desde).toList(),
                 v.getSubtotal(), v.getIva(), v.getTotal(),
                 v.getEfectivoRecibido(), v.getCambio());
     }
 }
+
