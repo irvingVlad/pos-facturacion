@@ -24,6 +24,11 @@ public class ManejadorGlobalErrores {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<Map<String, Object>> credenciales(CredencialesInvalidasException ex) {
+        return respuesta(HttpStatus.UNAUTHORIZED, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(ReglaNegocioException.class)
     public ResponseEntity<Map<String, Object>> reglaNegocio(ReglaNegocioException ex) {
         return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
