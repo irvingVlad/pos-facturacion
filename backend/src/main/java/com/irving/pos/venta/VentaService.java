@@ -1,12 +1,12 @@
 package com.irving.pos.venta;
 
-import com.irving.pos.comun.CredencialesInvalidasException;
+import com.irving.pos.caja.Caja;
+import com.irving.pos.caja.CajaRepository;
+import com.irving.pos.caja.EstadoCaja;
 import com.irving.pos.comun.RecursoNoEncontradoException;
 import com.irving.pos.comun.ReglaNegocioException;
 import com.irving.pos.producto.Producto;
 import com.irving.pos.producto.ProductoRepository;
-import com.irving.pos.usuario.Usuario;
-import com.irving.pos.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,13 +25,12 @@ public class VentaService {
 
     private final VentaRepository ventaRepository;
     private final ProductoRepository productoRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final CajaRepository cajaRepository;
 
     @Transactional
     public VentaResponse registrar(VentaRequest request, String username) {
-        Usuario cajero = usuarioRepository.findByUsername(username)
-                .filter(Usuario::getActivo)
-                .orElseThrow(CredencialesInvalidasException::new);
+        Caja caja = cajaRepository.findByCajeroUsernameAndEstado(username, EstadoCaja.ABIERTA)
+                .orElseThrow(() -> new ReglaNegocioException("Debe abrir caja antes de vender"));
 
         // Si el mismo producto viene dos veces en el carrito, se suman las cantidades
         Map<Long, Integer> cantidades = new LinkedHashMap<>();
@@ -40,7 +39,8 @@ public class VentaService {
         }
 
         Venta venta = new Venta();
-        venta.setCajero(cajero);
+        venta.setCaja(caja);
+        venta.setCajero(caja.getCajero());
         BigDecimal total = BigDecimal.ZERO;
 
         for (Map.Entry<Long, Integer> entrada : cantidades.entrySet()) {
