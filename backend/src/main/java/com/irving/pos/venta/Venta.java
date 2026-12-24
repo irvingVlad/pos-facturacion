@@ -1,4 +1,5 @@
 package com.irving.pos.venta;
+import com.irving.pos.usuario.Usuario;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -51,4 +52,8 @@ public class Venta {
     void alCrear() {
         fecha = LocalDateTime.now();
     }
+
+        @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cajero_id")
+    private Usuario cajero;
 }
