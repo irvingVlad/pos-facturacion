@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Java 21 + PostgreSQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # PostgreSQL temporal solo para las pruebas; se destruye al terminar
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pos_db
+          POSTGRES_USER: pos_user
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U pos_user -d pos_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores de prueba (no son claves reales): solo existen dentro de esta ejecución
+    env:
+      DB_PASSWORD: ci_password
+      JWT_SECRET: clave-solo-para-ci-de-al-menos-32-caracteres
+      ADMIN_PASSWORD: admin_ci_12345
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Dar permiso de ejecución a mvnw
+        run: chmod +x mvnw
+
+      - name: Compilar y ejecutar pruebas
+        run: ./mvnw -B verify
+
+  frontend:
+    name: Frontend (React + TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar tipos y compilar
+        run: npm run build
