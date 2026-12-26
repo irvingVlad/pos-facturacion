@@ -10,7 +10,7 @@ interface ItemCarrito {
 
 const BILLETES = [1, 5, 10, 20]
 
-export function PuntoVenta({ caja }: { caja: Caja }) {
+export function PuntoVenta({ caja, alSolicitarCierre }: { caja: Caja; alSolicitarCierre: () => void }) {
   const [codigo, setCodigo] = useState('')
   const [carrito, setCarrito] = useState<ItemCarrito[]>([])
   const [efectivo, setEfectivo] = useState('')
@@ -173,9 +173,19 @@ export function PuntoVenta({ caja }: { caja: Caja }) {
   // ----- Pantalla de venta -----
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-500">
-        Caja #{caja.id} · Abierta a las {horaApertura} · Fondo {dinero(caja.montoInicial)}
-      </p>
+        <div className="mb-4 flex items-center justify-between">
+        <p className="text-sm text-slate-500">
+          Caja #{caja.id} · Abierta a las {horaApertura} · Fondo {dinero(caja.montoInicial)}
+        </p>
+        <button
+          onClick={alSolicitarCierre}
+          disabled={carrito.length > 0}
+          title={carrito.length > 0 ? 'Termine o vacíe la venta actual antes de cerrar' : undefined}
+          className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Cerrar caja
+        </button>
+    </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Columna izquierda: escaneo y carrito */}
