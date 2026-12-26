@@ -5,6 +5,7 @@ import { CajaPagina } from './paginas/CajaPagina'
 import { InicioPagina } from './paginas/InicioPagina'
 import { LoginPagina } from './paginas/LoginPagina'
 import { ProductosPagina } from './paginas/ProductosPagina'
+import { ReportesPagina } from './paginas/ReportesPagina'
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           {/* Solo administrador */}
           <Route element={<RutaProtegida roles={['ADMIN']} />}>
             <Route path="/productos" element={<ProductosPagina />} />
+            <Route path="/reportes" element={<ReportesPagina />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

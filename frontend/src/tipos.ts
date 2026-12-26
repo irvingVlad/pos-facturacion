@@ -42,3 +42,27 @@ export interface Venta {
   efectivoRecibido: number
   cambio: number
 }
+
+export interface VentaDia {
+  fecha: string
+  cantidadVentas: number
+  total: number
+  iva: number
+}
+
+export interface VentaCajero {
+  cajero: string
+  cantidadVentas: number
+  total: number
+}
+
+export interface ResumenVentas {
+  desde: string
+  hasta: string
+  cantidadVentas: number
+  totalVendido: number
+  totalIva: number
+  ticketPromedio: number
+  porDia: VentaDia[]
+  porCajero: VentaCajero[]
+}

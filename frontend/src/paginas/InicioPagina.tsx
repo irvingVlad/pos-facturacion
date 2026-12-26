@@ -27,7 +27,7 @@ export function InicioPagina() {
       <section className="mx-auto mt-6 grid max-w-4xl gap-4 sm:grid-cols-3">
         <Tarjeta titulo="Caja" descripcion="Vender y cerrar caja" ruta="/caja" />
         {esAdmin && <Tarjeta titulo="Productos" descripcion="Catálogo e inventario" ruta="/productos" />}
-        {esAdmin && <Tarjeta titulo="Reportes" descripcion="Ventas y arqueos" />}
+        {esAdmin && <Tarjeta titulo="Reportes" descripcion="Ventas y arqueos" ruta="/reportes" />}
       </section>
     </main>
   )
