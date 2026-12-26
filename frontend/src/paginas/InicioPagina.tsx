@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 
 export function InicioPagina() {
@@ -24,7 +25,7 @@ export function InicioPagina() {
       </header>
 
       <section className="mx-auto mt-6 grid max-w-4xl gap-4 sm:grid-cols-3">
-        <Tarjeta titulo="Caja" descripcion="Vender y cerrar caja" />
+        <Tarjeta titulo="Caja" descripcion="Vender y cerrar caja" ruta="/caja" />
         {esAdmin && <Tarjeta titulo="Productos" descripcion="Catálogo e inventario" />}
         {esAdmin && <Tarjeta titulo="Reportes" descripcion="Ventas y arqueos" />}
       </section>
@@ -32,12 +33,20 @@ export function InicioPagina() {
   )
 }
 
-function Tarjeta({ titulo, descripcion }: { titulo: string; descripcion: string }) {
-  return (
-    <div className="rounded-xl bg-white p-6 shadow">
+function Tarjeta({ titulo, descripcion, ruta }: { titulo: string; descripcion: string; ruta?: string }) {
+  const contenido = (
+    <>
       <h2 className="font-semibold text-slate-800">{titulo}</h2>
       <p className="mt-1 text-sm text-slate-500">{descripcion}</p>
-      <p className="mt-4 text-xs font-medium text-slate-400">Próximamente</p>
-    </div>
+      {!ruta && <p className="mt-4 text-xs font-medium text-slate-400">Próximamente</p>}
+    </>
+  )
+
+  if (!ruta) return <div className="rounded-xl bg-white p-6 shadow">{contenido}</div>
+
+  return (
+    <Link to={ruta} className="rounded-xl bg-white p-6 shadow transition hover:-translate-y-0.5 hover:shadow-md">
+      {contenido}
+    </Link>
   )
 }

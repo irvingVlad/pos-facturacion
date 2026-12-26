@@ -12,7 +12,8 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+// Hace la petición con token y convierte cualquier error en ApiError
+async function peticion(ruta: string, opciones: RequestInit): Promise<Response> {
   const sesion = leerSesion()
   const cabeceras = new Headers(opciones.headers)
   if (opciones.body && !cabeceras.has('Content-Type')) {
@@ -44,6 +45,16 @@ export async function api<T>(ruta: string, opciones: RequestInit = {}): Promise<
     throw new ApiError(respuesta.status, cuerpo?.mensaje ?? `Error ${respuesta.status}`, cuerpo?.errores)
   }
 
+  return respuesta
+}
+
+export async function api<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+  const respuesta = await peticion(ruta, opciones)
   if (respuesta.status === 204) return undefined as T
   return (await respuesta.json()) as T
+}
+
+export async function apiArchivo(ruta: string): Promise<Blob> {
+  const respuesta = await peticion(ruta, {})
+  return respuesta.blob()
 }
