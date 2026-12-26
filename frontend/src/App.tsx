@@ -4,6 +4,7 @@ import { RutaProtegida } from './auth/RutaProtegida'
 import { CajaPagina } from './paginas/CajaPagina'
 import { InicioPagina } from './paginas/InicioPagina'
 import { LoginPagina } from './paginas/LoginPagina'
+import { ProductosPagina } from './paginas/ProductosPagina'
 
 function App() {
   return (
@@ -12,10 +13,15 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPagina />} />
 
-          {/* Todo lo que esté dentro requiere sesión */}
+          {/* Requieren sesión (cualquier rol) */}
           <Route element={<RutaProtegida />}>
             <Route path="/" element={<InicioPagina />} />
             <Route path="/caja" element={<CajaPagina />} />
+          </Route>
+
+          {/* Solo administrador */}
+          <Route element={<RutaProtegida roles={['ADMIN']} />}>
+            <Route path="/productos" element={<ProductosPagina />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
